@@ -1,6 +1,14 @@
 target/
 .env
+.env.*
+!.env.example
+
+database/.env
+deploy/.env
+
 .idea/
 *.iml
 .DS_Store
-database/.env
+
+database.properties
+*.dump
