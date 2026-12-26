@@ -1,0 +1,25 @@
+services:
+  job-tracker:
+    image: ${TRACKER_IMAGE:?Set TRACKER_IMAGE}
+    container_name: job-tracker
+
+    restart: unless-stopped
+
+    ports:
+      - "9090:9090"
+
+    environment:
+      TRACKER_USERNAME: ${TRACKER_USERNAME:?Set TRACKER_USERNAME}
+      TRACKER_PASSWORD: ${TRACKER_PASSWORD:?Set TRACKER_PASSWORD}
+
+    volumes:
+      - tracker-config:/app/config
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+volumes:
+  tracker-config:
