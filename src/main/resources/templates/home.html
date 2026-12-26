@@ -1,0 +1,9 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="_csrf" th:content="${_csrf.token}"><meta name="_csrf_header" th:content="${_csrf.headerName}"><title>Job Tracker</title><link rel="stylesheet" href="/css/app.css"><script src="/tracker.js" defer></script><script src="/theme.js"></script></head><body><button type="button" class="theme-toggle secondary" aria-label="Toggle dark theme">◐ Theme</button><main>
+<header><div><small>PERSONAL WORKSPACE</small><h1>Job applications</h1></div><a href="/setup">Database settings</a><form th:action="@{/logout}" method="post"><button class="secondary">Log out</button></form></header>
+<p class="notice" th:if="${message}" th:text="${message}"></p>
+<nav id="tabs" aria-label="Job categories"></nav>
+<section class="toolbar"><input id="search" placeholder="Search company" aria-label="Search company"><label><input id="all" type="checkbox"> All categories</label>
+<select id="status" aria-label="Filter status"><option value="">All statuses</option></select>
+<button id="refresh" class="secondary">Refresh</button><a class="button" href="/applications/new">Add application</a></section>
+<p id="feedback" role="status" aria-live="polite"></p><div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div><p id="count"></p>
+</main></body></html>

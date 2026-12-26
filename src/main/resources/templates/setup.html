@@ -1,0 +1,10 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Database setup</title><link rel="stylesheet" href="/css/app.css"><script src="/theme.js"></script></head><body><button type="button" class="theme-toggle secondary" aria-label="Toggle dark theme">◐ Theme</button><main class="narrow">
+<h1>Database setup</h1><p>Enter your PostgreSQL connection. Create the job_application table using the supplied SQL first. Saving tests the connection and restarts the app.</p>
+<p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
+<form th:action="@{/setup}" method="post">
+<label>JDBC URL<input name="url" th:value="${url}" required></label>
+<label>Database username<input name="username" th:value="${username}" required autocomplete="off"></label>
+<label>Database password<input name="password" type="password" required autocomplete="new-password"></label>
+<button>Test, save and restart</button>
+</form>
+</main></body></html>

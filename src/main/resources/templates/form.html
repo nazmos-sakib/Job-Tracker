@@ -1,0 +1,15 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Application</title><link rel="stylesheet" href="/css/app.css"><script src="/theme.js"></script></head><body><button type="button" class="theme-toggle secondary" aria-label="Toggle dark theme">◐ Theme</button><main class="narrow"><a href="/">← Applications</a><h1 th:text="${editId != null ? 'Edit application' : 'Add application'}"></h1>
+<form th:action="@{/applications/save}" th:object="${item}" method="post">
+<input type="hidden" name="id" th:if="${editId != null}" th:value="${editId}">
+<ul class="error" th:if="${#fields.hasAnyErrors()}"><li th:each="e : ${#fields.allErrors()}" th:text="${e}"></li></ul>
+<label>Application date<input type="date" th:field="*{applicationDate}" required></label>
+<label>Job title<input th:field="*{jobTitle}" maxlength="200" required></label>
+<label>Company name<input th:field="*{companyName}" maxlength="200" required></label>
+<label>Position<select th:field="*{jobType}" required><option value="">Select</option><option th:each="v : ${types}" th:value="${v}" th:text="${v}"></option></select></label>
+<label>Contact person<input th:field="*{contactPerson}" maxlength="200"></label>
+<label>Job ID<input th:field="*{jobId}" maxlength="200"></label>
+<label>Location<input th:field="*{location}" maxlength="200"></label>
+<label>Posting link<input type="url" th:field="*{jobPostingUrl}" maxlength="2000"></label>
+<label>Application method<select th:field="*{applicationMethod}" required><option value="">Select</option><option th:each="v : ${methods}" th:value="${v}" th:text="${v.label}"></option></select></label>
+<label>Status<select th:field="*{status}" required><option value="">Select</option><option th:each="v : ${statuses}" th:value="${v}" th:text="${v.label}"></option></select></label>
+<label>Notes<textarea th:field="*{notes}" maxlength="10000"></textarea></label><button>Save application</button></form></main></body></html>
