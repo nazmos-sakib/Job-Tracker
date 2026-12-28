@@ -1,12 +1,13 @@
+name: job-tracker-web
 services:
   job-tracker:
     image: ${TRACKER_IMAGE:?Set TRACKER_IMAGE}
-    container_name: job-tracker
+    container_name: job-tracker-web
 
     restart: unless-stopped
 
     ports:
-      - "9090:9090"
+      - "9090:8080"
 
     environment:
       TRACKER_USERNAME: ${TRACKER_USERNAME:?Set TRACKER_USERNAME}
@@ -20,6 +21,13 @@ services:
 
     cap_drop:
       - ALL
+      
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "5", "http://localhost:8080/login"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
 volumes:
   tracker-config:

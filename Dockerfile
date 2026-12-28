@@ -22,8 +22,12 @@ RUN groupadd --system tracker \
 
 COPY --from=build /app/target/job-tracker-1.0.0.jar /app/app.jar
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+    
 USER tracker
 
-EXPOSE 9090
+EXPOSE 8080
 
 ENTRYPOINT ["java", "-Dtracker.config.file=/app/config/database.properties", "-jar", "/app/app.jar"]
