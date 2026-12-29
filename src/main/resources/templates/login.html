@@ -1,3 +1,38 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in</title><link rel="stylesheet" href="/css/app.css"><script src="/theme.js"></script></head><body><button type="button" class="theme-toggle secondary" aria-label="Toggle dark theme">◐ Theme</button><main class="narrow"><h1>Job Tracker</h1><h2>Sign in</h2>
-<p class="error" th:if="${param.error}">Invalid credentials.</p><p th:if="${param.logout}">Signed out.</p>
-<form th:action="@{/login}" method="post"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form></main></body></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <button type="button" class="theme-toggle secondary" aria-label="Toggle dark theme">◐ Theme</button>
+  <main class="narrow">
+    <h1>Job Tracker</h1>
+    <h2>Sign in</h2>
+    <p class="error" th:if="${param.error}">Invalid credentials.</p>
+    <p th:if="${param.logout}">Signed out.</p>
+    <form th:action="@{/login}" method="post">
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label for="login-password">Password</label>
+      <div class="password-field">
+        <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+        <button id="password-toggle" type="button" class="secondary" aria-controls="login-password" hidden>Show password</button>
+      </div>
+      <button>Sign in</button>
+    </form>
+  </main>
+  <script>
+    const password = document.getElementById('login-password');
+    const toggle = document.getElementById('password-toggle');
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const showing = password.type === 'password';
+      password.type = showing ? 'text' : 'password';
+      toggle.textContent = showing ? 'Hide password' : 'Show password';
+    });
+  </script>
+</body>
+</html>

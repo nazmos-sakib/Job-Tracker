@@ -20,3 +20,7 @@ tbody tr:hover{background:#edf3ff}
 [data-theme=dark] a,[data-theme=dark] .notice{color:#91b5ff}
 [data-theme=dark] .error{color:#ff9797}
 [data-theme=dark] small,[data-theme=dark] #count{color:#a4b4cd}
+
+.password-field{display:flex;align-items:stretch;gap:8px;margin:5px 0 14px}
+.password-field input{min-width:0;flex:1}
+.password-field button{white-space:nowrap}
