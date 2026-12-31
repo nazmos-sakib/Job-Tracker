@@ -39,3 +39,78 @@ mvn package
 Tests use H2 and cover authentication, CSRF, creation, updates, validation and missing records. The executable JAR is in `target/`. For a packaged launch export the login variables and run `java -jar target/job-tracker-1.0.0.jar`.
 
 For deployment beyond localhost, use HTTPS and restrict network access to the application and database.
+
+## MCP Server
+
+Job Tracker provides a stateless MCP server over HTTP,
+allowing compatible AI agents to record job applications.
+
+### Configuration
+
+Generate a dedicated authentication token:
+
+```sh
+openssl rand -hex 32
+```
+
+Set the generated token in the application environment:
+
+```dotenv
+MCP_API_TOKEN=your_generated_token
+```
+
+MCP access is denied when the token is empty or missing.
+
+### Endpoint
+
+- Local development: `http://localhost:8080/mcp`
+- Docker deployment: `http://<server-ip>:9090/mcp`
+- Remote deployment: `https://<domain>/mcp`
+
+Use HTTPS for remote connections.
+
+### Authentication
+
+Clients must supply the following HTTP header:
+
+```http
+Authorization: Bearer <MCP_API_TOKEN>
+```
+
+The current implementation supports non-browser clients
+that can provide custom authorization headers.
+
+### Available tools
+
+| Tool | Description |
+|---|---|
+| `add_job_application` | Records a submitted job application |
+
+Required arguments:
+
+- `applicationDate` (YYYY-MM-DD)
+- `jobTitle`
+- `companyName`
+- `jobType`
+- `applicationMethod`
+
+Optional arguments:
+
+- `location`
+- `jobPostingUrl`
+- `contactPerson`
+- `jobId`
+- `notes`
+
+New applications receive the status `APPLIED`.
+
+Reading, updating and deleting applications through MCP
+are not supported.
+
+### Deployment
+
+Pass MCP_API_TOKEN to the application container through
+the Docker Compose environment configuration.
+
+The MCP server shares the existing application port.
+No additional database connection or container is required.
