@@ -1,4 +1,11 @@
 package app;
+import app.application.ApplicationMethod;
+import app.application.ApplicationRepository;
+import app.application.ApplicationStatus;
+import app.application.JobType;
+import app.mcp.JobApplicationTools;
+
+import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class TrackerTest {
  @Autowired MockMvc mvc;
+ @Autowired JobApplicationTools jobApplicationTools;
+ @Autowired ApplicationRepository applicationRepository;
  @Test void authenticationAndCsrf() throws Exception {
   mvc.perform(get("/")).andExpect(status().is3xxRedirection());
   mvc.perform(get("/api/applications")).andExpect(status().is3xxRedirection());
@@ -35,4 +44,222 @@ class TrackerTest {
   mvc.perform(post("/api/applications").with(csrf()).contentType("application/json").content("{}")).andExpect(status().isBadRequest());
   mvc.perform(patch("/api/applications/999999/status").with(csrf()).contentType("application/json").content("{\"status\":\"OFFER\"}")).andExpect(status().isNotFound());
  }
+    @Test
+    void mcpRejectsMissingToken() throws Exception {
+
+        mvc.perform(post("/mcp")
+                        .contentType("application/json")
+                        .content("{}"))
+
+                .andExpect(status().isUnauthorized());
+    }
+    @Test
+    void mcpRejectsInvalidToken() throws Exception {
+
+        mvc.perform(post("/mcp")
+                        .header(
+                                "Authorization",
+                                "Bearer incorrect-token"
+                        )
+                        .contentType("application/json")
+                        .content("{}"))
+
+                .andExpect(status().isUnauthorized());
+    }
+    @Test
+    void mcpCreatesApplication() {
+
+        long countBefore = applicationRepository.count();
+
+        String result = jobApplicationTools.addJobApplication(
+                "2026-01-10",
+                "Senior Java Developer",
+                "MCP Test Company",
+                JobType.JAVA,
+                ApplicationMethod.LINKED_IN,
+                "Munich",
+                "https://example.com/jobs/123",
+                null,
+                "MCP-123",
+                "Created through MCP automated test"
+        );
+
+        assertTrue(result.contains("successfully"));
+
+        assertEquals(
+                countBefore + 1,
+                applicationRepository.count()
+        );
+
+        var saved = applicationRepository.findAll()
+                .stream()
+
+                .filter(application ->
+                        "MCP-123".equals(application.getJobId())
+                )
+
+                .findFirst()
+                .orElseThrow();
+
+        assertEquals(
+                "MCP Test Company",
+                saved.getCompanyName()
+        );
+
+        assertEquals(
+                ApplicationStatus.APPLIED,
+                saved.getStatus()
+        );
+    }
+    @Test
+    void mcpRejectsInvalidApplication() {
+
+        long countBefore = applicationRepository.count();
+
+        assertThrows(
+                IllegalArgumentException.class,
+
+                () -> jobApplicationTools.addJobApplication(
+                        "2026-01-10",
+                        "Java Developer",
+                        "",
+                        JobType.JAVA,
+                        ApplicationMethod.EMAIL,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                )
+        );
+
+        assertEquals(
+                countBefore,
+                applicationRepository.count()
+        );
+    }
+    @Test
+    void mcpRejectsInvalidDate() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+
+                () -> jobApplicationTools.addJobApplication(
+                        "2026-02-31",
+                        "Java Developer",
+                        "Example Company",
+                        JobType.JAVA,
+                        ApplicationMethod.EMAIL,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                )
+        );
+    }
+    @Test
+    void mcpExposesOnlyInsertionTool() throws Exception {
+
+        String request = """
+                {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/list",
+                "params": {}
+                }
+                """;
+
+        mvc.perform(post("/mcp")
+
+                        .header(
+                                "Authorization",
+                                "Bearer test-mcp-token"
+                        )
+
+                        .header(
+                                "MCP-Protocol-Version",
+                                "2025-06-18"
+                        )
+
+                        .contentType("application/json")
+
+                        .accept(
+                                "application/json",
+                                "text/event-stream"
+                        )
+
+                        .content(request))
+
+                .andExpect(status().isOk())
+
+                .andExpect(
+                        jsonPath("$.result.tools.length()")
+                                .value(1)
+                )
+
+                .andExpect(
+                        jsonPath("$.result.tools[0].name")
+                                .value("add_job_application")
+                );
+    }
+    @Test
+    void mcpInsertsThroughHttp() throws Exception {
+
+        long countBefore = applicationRepository.count();
+
+        String request = """
+                {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {
+                    "name": "add_job_application",
+                    "arguments": {
+                    "applicationDate": "2026-01-10",
+                    "jobTitle": "Android Developer",
+                    "companyName": "HTTP MCP Test",
+                    "jobType": "ANDROID",
+                    "applicationMethod": "EMAIL",
+                    "jobId": "HTTP-MCP-001"
+                    }
+                }
+                }
+                """;
+
+        mvc.perform(post("/mcp")
+
+                        .header(
+                                "Authorization",
+                                "Bearer test-mcp-token"
+                        )
+
+                        .header(
+                                "MCP-Protocol-Version",
+                                "2025-06-18"
+                        )
+
+                        .contentType("application/json")
+
+                        .accept(
+                                "application/json",
+                                "text/event-stream"
+                        )
+
+                        .content(request))
+
+                .andExpect(status().isOk())
+
+                .andExpect(jsonPath("$.error").doesNotExist())
+
+                .andExpect(
+                        jsonPath("$.result.content[0].text")
+                                .exists()
+                );
+
+        assertEquals(
+                countBefore + 1,
+                applicationRepository.count()
+        );
+    }
 }

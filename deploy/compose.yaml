@@ -12,6 +12,7 @@ services:
     environment:
       TRACKER_USERNAME: ${TRACKER_USERNAME:?Set TRACKER_USERNAME}
       TRACKER_PASSWORD: ${TRACKER_PASSWORD:?Set TRACKER_PASSWORD}
+      MCP_API_TOKEN: ${MCP_API_TOKEN:-}
 
     volumes:
       - tracker-config:/app/config
